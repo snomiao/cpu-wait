@@ -126,3 +126,10 @@ snomiao
 ## Contributing
 
 Issues and pull requests are welcome at [GitHub](https://github.com/snomiao/cpu-wait)
+## Native CLI and releases
+
+The npm package includes platform binaries for macOS, Windows and Linux on x64 and ARM64. The binary handles the version and numeric range errors. On Linux it can also wait quietly for the CPU without launching a command. Command execution, verbose progress and other invocations use the existing JavaScript entry. The JavaScript library export remains available.
+
+The launcher uses Bun when installed. On a Node-only installation, the package’s postinstall selects Node. With pnpm builds disabled, approve this package’s install script for the installation where you use it. An installation without optional dependencies uses the JavaScript entry.
+
+For a release, configure npm Trusted Publishing for this repository and `rust-npm-release.yml`. Run `bun run release` to create the version commit and tag locally. Pushing the matching stable `vX.Y.Z` tag builds, tests and publishes those artifacts and checks the public installs. PRs and manual workflow runs rehearse the packages.

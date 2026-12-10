@@ -1,0 +1,78 @@
+name: rust-npm-release
+
+on:
+  pull_request:
+    paths:
+      - 'rs/**'
+      - 'cpu-wait.js'
+      - 'index.ts'
+      - 'package.json'
+      - 'bun.lock'
+      - '.github/workflows/rust-npm-release.yml'
+  push:
+    tags: ['v[0-9]*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.pkg.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pkg
+        run: |
+          node --input-type=commonjs <<'JS'
+          const {appendFileSync} = require('node:fs');
+          const {version} = require('./package.json');
+          if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Expected a stable package version');
+          if (process.env.GITHUB_REF_TYPE === 'tag' && process.env.GITHUB_REF_NAME !== 'v' + version)
+            throw new Error('The tag must match the version in package.json');
+          appendFileSync(process.env.GITHUB_OUTPUT, 'version=' + version + '\n');
+          JS
+
+  build:
+    needs: version
+    uses: snomiao/rustify/.github/workflows/rust-npm-build.yml@releases/v1
+    with:
+      manifest: rs/Cargo.toml
+      bins: cpu-wait
+      version: ${{ needs.version.outputs.version }}
+      js-build: bun install --frozen-lockfile && bun run build
+      smoke: cpu-wait --version
+      smoke-extra: |
+        [native] [1] cpu-wait --threshold 101 => Threshold must be between 0 and 100
+        [handback] cpu-wait --help => CPU usage threshold percentage
+      smoke-no-binary: |
+        cpu-wait --version
+        cpu-wait --help => CPU usage threshold percentage
+      parity-platforms: '["linux-x64", "linux-arm64", "darwin-arm64", "win32-x64"]'
+      parity: >-
+        bun install --frozen-lockfile && bun run build &&
+        cargo test --locked --manifest-path rs/Cargo.toml &&
+        node rs/tests/parity.mjs "$RUSTIFY_BIN_DIR/cpu-wait"
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: snomiao/rustify/actions/publish@releases/v1
+
+  verify:
+    needs: publish
+    uses: snomiao/rustify/.github/workflows/rust-npm-verify.yml@releases/v1
+    with:
+      smoke: cpu-wait --version
+      smoke-extra: |
+        [native] [1] cpu-wait --threshold 101 => Threshold must be between 0 and 100
+        [handback] cpu-wait --help => CPU usage threshold percentage
+      smoke-no-binary: |
+        cpu-wait --version
+        cpu-wait --help => CPU usage threshold percentage

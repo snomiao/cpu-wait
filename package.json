@@ -16,7 +16,7 @@
   "scripts": {
     "build": "bun build index.ts --outdir . --target node --format esm",
     "test": "node cpu-wait.js echo 'Test successful'",
-    "release": "bunx standard-version && bun publish",
+    "release": "bunx standard-version",
     "prepublishOnly": "bun run build"
   },
   "keywords": [
@@ -50,5 +50,13 @@
   "bugs": {
     "url": "https://github.com/snomiao/cpu-wait/issues"
   },
-  "homepage": "https://github.com/snomiao/cpu-wait#readme"
+  "homepage": "https://github.com/snomiao/cpu-wait#readme",
+  "rustify": {
+    "bins": {
+      "cpu-wait": "cpu-wait"
+    },
+    "mode": "hybrid",
+    "runtime": "bun",
+    "rootEnv": "CPU_WAIT_PACKAGE_ROOT"
+  }
 }

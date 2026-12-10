@@ -15,6 +15,7 @@ const cases = [
   { args: ['--interval', '0'], err: 'Error: Interval must be a positive number' },
   { args: ['--help'], out: 'Usage:', fallback: true },
   { args: ['--unknown-option'], err: 'unknown option', fallback: true },
+  { args: ['--quiet', '-t', '99.99', '-d', '0.5', '-i', '0.05'], out: '', fallback: process.platform !== 'linux' },
   { args: ['--quiet', '-t', '100', '-d', '0', '-i', '0.01'], out: '', fallback: process.platform !== 'linux' },
 ];
 for (const {args, out, err, fallback} of cases) {

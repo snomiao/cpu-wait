@@ -1,6 +1,6 @@
 [package]
 name = "cpu-wait"
-version = "0.0.10"
+version = "0.0.11"
 edition = "2021"
 description = "CLI tool that waits for CPU load to drop below a threshold before executing commands"
 license = "MIT"

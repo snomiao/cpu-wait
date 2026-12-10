@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.11](https://github.com/snomiao/cpu-wait/compare/v0.0.10...v0.0.11) (2026-12-11)
+
+
+### Features
+
+* **cli:** deliver native quiet Linux CPU waits through npm ([e55e851](https://github.com/snomiao/cpu-wait/commit/e55e851d33f8a65890843e32085c44be63c78ffd))
+
 ### [0.0.10](https://github.com/snomiao/cpu-wait/compare/v0.0.9...v0.0.10) (2025-10-02)
 
 ### [0.0.9](https://github.com/snomiao/cpu-wait/compare/v0.0.8...v0.0.9) (2025-10-02)
